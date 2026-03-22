@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INTU — Intuit Inc. | TFG Investment Research</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #111;
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 24px;
+    background: #fff;
+  }
+
+  .report-branding {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 18px;
+    border-bottom: 3px solid #1a1a2e;
+    padding-bottom: 10px;
+  }
+  .report-branding .firm-name {
+    font-size: 13px;
+    font-weight: bold;
+    color: #1a1a2e;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+  .report-branding .report-label {
+    font-size: 12px;
+    color: #555;
+  }
+
+  /* HEADER TABLE */
+  .header-table {
+    width: 100%;
+    font-size: 15px;
+    border-collapse: collapse;
+    margin-bottom: 32px;
+  }
+  .header-table th {
+    background-color: #1a1a2e;
+    color: white;
+    padding: 10px 12px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .header-table td {
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    vertical-align: top;
+  }
+  .header-table .val-cell {
+    background-color: #ffffff;
+    text-align: center;
+    border: 1px solid #ccc;
+    width: 25%;
+  }
+  .header-table .val-cell .val-label {
+    font-size: 12px;
+    color: #555;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .header-table .val-cell .val-number {
+    font-size: 16px;
+    font-weight: bold;
+    color: #1a1a2e;
+  }
+
+  /* DATA BLOCK */
+  .data-block {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 40px;
+  }
+  .company-snapshot {
+    flex: 0 0 280px;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .company-snapshot h2 {
+    font-size: 17px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #1a1a2e;
+    padding-bottom: 6px;
+    color: #1a1a2e;
+  }
+
+  /* PRICE RANGE BAR */
+  .price-range-bar {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 0;
+  }
+  .price-range-bar th {
+    background-color: #1a1a2e;
+    color: white;
+    padding: 6px 8px;
+    text-align: center;
+  }
+  .price-range-bar td {
+    padding: 6px 4px;
+    text-align: center;
+    border: 1px solid #ccc;
+    line-height: 1.4;
+    white-space: nowrap;
+    font-size: 11.5px;
+  }
+
+  /* CHART */
+  .chart-container {
+    width: 100%;
+    height: 220px;
+    margin-bottom: 0;
+  }
+
+  /* FINANCIAL TABLE */
+  .financial-table {
+    flex: 1;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+  .financial-table th {
+    background-color: #1a1a2e;
+    color: white;
+    padding: 8px 10px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .financial-table th:first-child {
+    text-align: left;
+  }
+  .financial-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #e0e0e0;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .financial-table td:first-child {
+    text-align: left;
+    font-weight: 500;
+  }
+  .financial-table tr:nth-child(even) {
+    background-color: #f7f7f7;
+  }
+
+  /* TAB NARRATIVE */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid #1a1a2e;
+    margin-bottom: 0;
+  }
+  .tab-btn {
+    padding: 9px 18px;
+    font-size: 14px;
+    background: #f0f0f0;
+    border: 1px solid #ccc;
+    border-bottom: none;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    color: #444;
+    border-radius: 4px 4px 0 0;
+    margin-right: 3px;
+    transition: background 0.15s;
+  }
+  .tab-btn.active {
+    background: #1a1a2e;
+    color: #fff;
+    border-color: #1a1a2e;
+    font-weight: bold;
+  }
+  .tab-btn:hover:not(.active) {
+    background: #dce0ee;
+  }
+  .tab-content {
+    display: none;
+    padding: 22px 0 0 0;
+  }
+  .tab-content.active {
+    display: block;
+  }
+  .narrative {
+    font-size: 17px;
+    line-height: 1.85;
+    max-width: 960px;
+    padding-top: 0;
+  }
+  .narrative p {
+    margin-bottom: 20px;
+  }
+  .analyst-sig {
+    font-size: 15px;
+    color: #555;
+    margin-top: 24px;
+    font-style: italic;
+  }
+
+  /* SCORECARD */
+  .scorecard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    max-width: 860px;
+    margin-bottom: 20px;
+  }
+  .score-card {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 14px;
+    background: #fafafa;
+  }
+  .score-card .sc-label {
+    font-size: 12px;
+    color: #777;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 4px;
+  }
+  .score-card .sc-val {
+    font-size: 20px;
+    font-weight: bold;
+    color: #1a1a2e;
+  }
+  .score-card .sc-note {
+    font-size: 13px;
+    color: #555;
+    margin-top: 4px;
+  }
+
+  .right-col {
+    flex: 1;
+    min-width: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="report-branding">
+  <span class="firm-name">The Fedeli Group &mdash; Investment Research</span>
+  <span class="report-label">Equity Research | March 22, 2026 | Fiscal Year Ends July 31</span>
+</div>
+
+<!-- ===== SECTION 1: HEADER TABLE ===== -->
+<table class="header-table">
+  <thead>
+    <tr>
+      <th>Company / Ticker</th>
+      <th>Recent Price</th>
+      <th>Trailing P/E</th>
+      <th>Forward P/E</th>
+      <th>Div. Yield</th>
+      <th>Market Cap</th>
+      <th>Beta</th>
+      <th>Timeliness</th>
+      <th>Safety</th>
+      <th>Fin. Strength</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Intuit Inc. (INTU)</strong><br><span style="font-size:13px;color:#555;">NASDAQ | Software &amp; Fintech</span></td>
+      <td><strong>$458</strong><br><span style="font-size:12px;color:#555;">~Mar 22, 2026</span></td>
+      <td><strong>31.4×</strong><br><span style="font-size:12px;color:#555;">GAAP TTM</span></td>
+      <td><strong>19.9×</strong><br><span style="font-size:12px;color:#555;">FY26 non-GAAP</span></td>
+      <td><strong>1.05%</strong><br><span style="font-size:12px;color:#555;">$4.80/sh ann.</span></td>
+      <td><strong>~$126B</strong></td>
+      <td><strong>1.23</strong></td>
+      <td style="text-align:center;"><strong>2</strong> / 5</td>
+      <td style="text-align:center;"><strong>2</strong> / 5</td>
+      <td style="text-align:center;"><strong>A</strong></td>
+    </tr>
+    <tr>
+      <td class="val-cell">
+        <span class="val-label">EV/EBITDA (TTM)</span>
+        <span class="val-number">19.7×</span>
+      </td>
+      <td class="val-cell">
+        <span class="val-label">EV/EBITDA +1 Yr (E)</span>
+        <span class="val-number">16.8×</span>
+      </td>
+      <td class="val-cell">
+        <span class="val-label">EV/EBITDA +2 Yr (E)</span>
+        <span class="val-number">14.5×</span>
+      </td>
+      <td class="val-cell" colspan="7">
+        <span class="val-label">PEG Ratio</span>
+        <span class="val-number">1.10×</span>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== SECTION 2: DATA BLOCK ===== -->
+<div class="data-block">
+
+  <!-- LEFT: COMPANY SNAPSHOT -->
+  <div class="company-snapshot">
+    <h2>Company Snapshot</h2>
+    <p>Intuit Inc. is the dominant U.S. financial software platform operating four segments: Global Business Solutions (QuickBooks/Mailchimp, ~59% of FY25 revenue), Consumer (TurboTax, ~22%), Credit Karma (~12%), and ProTax (~7%). The company serves approximately 100 million customers including small and mid-market businesses, self-employed individuals, and consumers navigating tax filing and personal finance.</p>
+    <p>Competitive position is exceptional. QuickBooks holds roughly 80% share of the U.S. small-business accounting software market, and TurboTax commands the #1 position in DIY tax preparation with leading e-file share. High switching costs, payroll and payments integration, and proprietary financial data create compounding lock-in. Mailchimp (acquired 2021 for ~$12B) remains a drag—flat/negative revenue growth and margin dilution—and represents the clearest unforced error in the portfolio.</p>
+    <p>Key risks include AI-native competition threatening the workflow moat, IRS Direct File expansion targeting simple filers, macro sensitivity at Credit Karma (loan demand is rate-dependent), and a premium valuation that leaves little room for guidance misses. The stock has sold off ~47% from its July 2025 all-time high of ~$814, driven by both macro SaaS multiple compression and AI disruption fears. At ~$458 the market is pricing in meaningful moat erosion that the underlying business results have not yet confirmed.</p>
+    <p style="font-size:13.5px; color:#444; margin-top:12px; line-height:1.6;">
+      <strong>HQ:</strong> Mountain View, CA<br>
+      <strong>CEO:</strong> Sasan K. Goodarzi<br>
+      <strong>Ticker:</strong> NASDAQ: INTU<br>
+      <strong>Web:</strong> intuit.com
+    </p>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="right-col">
+
+    <!-- PRICE RANGE BAR -->
+    <table class="price-range-bar">
+      <thead>
+        <tr>
+          <th style="width:12.5%;">FY21<br><span style="font-size:10px;">(Jul'21)</span></th>
+          <th style="width:12.5%;">FY22<br><span style="font-size:10px;">(Jul'22)</span></th>
+          <th style="width:12.5%;">FY23<br><span style="font-size:10px;">(Jul'23)</span></th>
+          <th style="width:12.5%;">FY24<br><span style="font-size:10px;">(Jul'24)</span></th>
+          <th style="width:12.5%;">FY25<br><span style="font-size:10px;">(Jul'25)</span></th>
+          <th style="width:12.5%;">FY26 (E)<br><span style="font-size:10px;">(Jul'26)</span></th>
+          <th style="width:12.5%;">FY27 (E)<br><span style="font-size:10px;">(Jul'27)</span></th>
+          <th style="width:12.5%;">'27–'29 (E)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>H: $716<br>L: $373</td>
+          <td>H: $716<br>L: $338</td>
+          <td>H: $548<br>L: $385</td>
+          <td>H: $673<br>L: $530</td>
+          <td>H: $814<br>L: $533</td>
+          <td>H: $681<br>L: $349</td>
+          <td>— (E)</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- CHART -->
+    <div class="chart-container">
+      <canvas id="intuChart"></canvas>
+    </div>
+
+    <!-- FINANCIAL TABLE -->
+    <table class="financial-table">
+      <thead>
+        <tr>
+          <th style="min-width:210px;">Metric</th>
+          <th>FY21</th>
+          <th>FY22</th>
+          <th>FY23</th>
+          <th>FY24</th>
+          <th>FY25</th>
+          <th>FY26 (E)</th>
+          <th>FY27 (E)</th>
+          <th>'27–'29 (E)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Revenues per Share</td><td>$33.75</td><td>$44.18</td><td>$51.02</td><td>$57.64</td><td>$67.40</td><td>$75.80 (E)</td><td>$85.50 (E)</td><td>$95–$115 (E)</td></tr>
+        <tr><td>"Cash Flow" per Share</td><td>$22.10</td><td>$28.40</td><td>$33.60</td><td>$40.10</td><td>$48.20</td><td>$54.50 (E)</td><td>$62.00 (E)</td><td>$70–$84 (E)</td></tr>
+        <tr><td>Earnings per Share (GAAP)</td><td>$7.56</td><td>$10.43</td><td>$7.22</td><td>$10.43</td><td>$13.73</td><td>$15.59 (E)</td><td>$17.80 (E)</td><td>$20–$25 (E)</td></tr>
+        <tr><td>Dist. Decl'd per Share</td><td>$2.12</td><td>$2.56</td><td>$2.96</td><td>$3.44</td><td>$4.08</td><td>$4.80 (E)</td><td>$5.52 (E)</td><td>$6–$8 (E)</td></tr>
+        <tr><td>Cap'l Spending per Share</td><td>$2.05</td><td>$1.92</td><td>$0.82</td><td>$0.42</td><td>$0.32</td><td>$0.38 (E)</td><td>$0.45 (E)</td><td>$0.50–$0.65 (E)</td></tr>
+        <tr><td>Book Value per Share</td><td>$52.40</td><td>$57.10</td><td>$60.80</td><td>$62.30</td><td>$64.90</td><td>$69.00 (E)</td><td>$74.00 (E)</td><td>$80–$95 (E)</td></tr>
+        <tr><td>Shares/Units Outstanding (M)</td><td>285</td><td>286</td><td>282</td><td>282</td><td>279</td><td>277 (E)</td><td>275 (E)</td><td>270–275 (E)</td></tr>
+        <tr><td>Avg Ann'l P/E Ratio</td><td>66×</td><td>46×</td><td>60×</td><td>59×</td><td>52×</td><td>32× (E)</td><td>27× (E)</td><td>22–28× (E)</td></tr>
+        <tr><td>Relative P/E Ratio</td><td>3.30</td><td>2.55</td><td>3.00</td><td>2.80</td><td>2.60</td><td>1.55 (E)</td><td>1.35 (E)</td><td>1.10–1.40 (E)</td></tr>
+        <tr><td>Avg Ann'l Dist. Yield</td><td>0.45%</td><td>0.60%</td><td>0.55%</td><td>0.56%</td><td>0.53%</td><td>1.05% (E)</td><td>1.20% (E)</td><td>1.0–1.4% (E)</td></tr>
+        <tr><td>Revenues ($mill)</td><td>$9,633</td><td>$12,726</td><td>$14,368</td><td>$16,285</td><td>$18,833</td><td>$21,090 (E)</td><td>$23,530 (E)</td><td>$26–$32B (E)</td></tr>
+        <tr><td>Operating Margin (%)</td><td>26.0%</td><td>24.1%</td><td>22.1%</td><td>22.3%</td><td>26.5%</td><td>27.5% (E)</td><td>28.5% (E)</td><td>29–32% (E)</td></tr>
+        <tr><td>Depreciation ($mill)</td><td>$365</td><td>$524</td><td>$542</td><td>$612</td><td>$643</td><td>$680 (E)</td><td>$720 (E)</td><td>$750–$900 (E)</td></tr>
+        <tr><td>Net Profit ($mill)</td><td>$2,062</td><td>$2,066</td><td>$2,384</td><td>$2,963</td><td>$3,870</td><td>$4,310 (E)</td><td>$4,900 (E)</td><td>$5.5–$7.0B (E)</td></tr>
+        <tr><td>Income Tax Rate (%)</td><td>19.8%</td><td>17.5%</td><td>20.4%</td><td>16.3%</td><td>18.5%</td><td>19.0% (E)</td><td>19.5% (E)</td><td>19–21% (E)</td></tr>
+        <tr><td>Net Profit Margin (%)</td><td>21.4%</td><td>16.2%</td><td>16.6%</td><td>18.2%</td><td>20.5%</td><td>20.4% (E)</td><td>20.8% (E)</td><td>21–23% (E)</td></tr>
+        <tr><td>Working Cap'l ($mill)</td><td>$1,810</td><td>$2,240</td><td>$1,750</td><td>$1,540</td><td>$1,650</td><td>$1,800 (E)</td><td>$2,000 (E)</td><td>$2.0–$2.5B (E)</td></tr>
+        <tr><td>Long-Term Debt ($mill)</td><td>$2,030</td><td>$6,120</td><td>$6,120</td><td>$5,539</td><td>$5,973</td><td>$5,400 (E)</td><td>$4,800 (E)</td><td>$3.5–$4.5B (E)</td></tr>
+        <tr><td>Shareholders' Capital ($mill)</td><td>$14,920</td><td>$16,340</td><td>$17,150</td><td>$17,592</td><td>$18,100</td><td>$19,100 (E)</td><td>$20,400 (E)</td><td>$22–$26B (E)</td></tr>
+        <tr><td>Return on Total Cap'l (%)</td><td>11.8%</td><td>8.3%</td><td>9.7%</td><td>11.5%</td><td>14.2%</td><td>15.5% (E)</td><td>16.5% (E)</td><td>17–20% (E)</td></tr>
+        <tr><td>Return on Shareholders' Cap'l (%)</td><td>13.8%</td><td>12.6%</td><td>13.9%</td><td>16.8%</td><td>21.4%</td><td>22.5% (E)</td><td>24.0% (E)</td><td>24–28% (E)</td></tr>
+        <tr><td>Retained to Shareholders' Cap'l (%)</td><td>7.5%</td><td>6.5%</td><td>7.1%</td><td>8.2%</td><td>9.8%</td><td>11.0% (E)</td><td>12.0% (E)</td><td>12–15% (E)</td></tr>
+        <tr><td>All Dist. to Net Profit (%)</td><td>29.6%</td><td>35.5%</td><td>34.4%</td><td>32.8%</td><td>30.4%</td><td>31.0% (E)</td><td>31.0% (E)</td><td>29–33% (E)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== SECTION 3: TABBED NARRATIVE ===== -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('gwfw')">Good for What?!?</button>
+  <button class="tab-btn" onclick="showTab('exec')">Executive Summary</button>
+  <button class="tab-btn" onclick="showTab('score')">Performance Scorecard</button>
+  <button class="tab-btn" onclick="showTab('regime')">Regime Analysis</button>
+  <button class="tab-btn" onclick="showTab('risk')">Risk / Return Profile</button>
+  <button class="tab-btn" onclick="showTab('sentiment')">Fundamentals vs. Sentiment</button>
+</div>
+
+<!-- TAB: GOOD FOR WHAT?!? -->
+<div id="tab-gwfw" class="tab-content active">
+  <div class="narrative">
+    <p>INTU at ~$458 is a question about whether AI is a moat <em>extender</em> or a moat <em>destroyer</em>. The stock has lost roughly half its value from its July 2025 peak of $814, and the narrative driving that decline is seductive: if a general-purpose AI can do your taxes and manage your books, why pay Intuit $500–$1,200 a year? The bear case sounds obvious. That's precisely the problem with it. Obvious bear cases on high-quality franchises tend to be catalysts for entry, not exit — unless they turn out to be right.</p>
+    <p>What this stock is <em>not</em> good for is someone expecting a mean-reversion trade back to $700+ on multiple expansion. That's a different bet — essentially a call on sentiment normalization in SaaS — and it may happen, but it's not the thesis here. What INTU <em>is</em> good for is investors with a 3–5 year horizon who believe: (1) compliance complexity, payroll integration, and proprietary financial data create stickiness that generic AI cannot easily replicate; (2) Intuit is actually weaponizing AI <em>itself</em> — partnerships with Anthropic and OpenAI, 3M+ customers actively using AI agents — turning the disruption threat into a product capability; and (3) at roughly 17–19× forward non-GAAP earnings, you're paying the lowest multiple on this business in nearly a decade, for a company growing revenue 12–13% and EPS 14–15% in FY26 on reaffirmed guidance.</p>
+    <p>The variant perception is this: the market is underestimating the mid-market opportunity. Intuit Enterprise Suite (IES), targeting businesses with 10–100+ employees, is a genuine greenfield expansion. The mid-market ERP space has been owned by legacy vendors (Sage, NetSuite/Oracle, Microsoft Dynamics) that charge 3–5× what Intuit charges and are deeply unfriendly to AI-native integration. If IES gains traction — and early signals are positive — it adds a revenue layer with higher retention and ARPU than the existing SMB base. That optionality is not in the current valuation, even generously. The single condition that breaks this thesis: if AI tools demonstrably reduce Intuit's net revenue retention among small businesses or paid TurboTax users — not free-tier users, but the monetized core — you're in genuine structural decline and no multiple is right.</p>
+    <p class="analyst-sig">TFG Investment Research | March 22, 2026 | Next expected earnings: May 21, 2026 (FY26 Q3)</p>
+  </div>
+</div>
+
+<!-- TAB: EXECUTIVE SUMMARY -->
+<div id="tab-exec" class="tab-content">
+  <div class="narrative">
+    <p>Intuit is the dominant fintech platform for U.S. small businesses and individual tax filers, generating $18.8B in FY25 revenue (+16% YoY) and guiding to $21.1B in FY26 (+12–13%). The business compounds through network density: more tax filers create richer benchmarking data, more QuickBooks users create deeper payroll and payments ecosystems, and the Credit Karma user base (100M+ consumers) creates a financial data asset that competitors cannot replicate. Four segments — Global Business Solutions (~59% of revenue), Consumer/TurboTax (~22%), Credit Karma (~12%), and ProTax (~7%) — provide revenue diversification while sharing infrastructure and data.</p>
+    <p>The most recent reported quarter (FY26 Q2, ended January 31, 2026) was strong across the board. Revenue grew 17% to $4.65B, beating estimates of $4.53B. Non-GAAP EPS of $4.15 beat consensus of $3.66 by 13%. TurboTax revenue grew 12% despite a 5% decline in total IRS returns filed in the period, demonstrating that Intuit is successfully shifting its mix toward higher-value, complex filers and away from the free-tier customers that IRS Direct File is targeting. Global Business Solutions ex-Mailchimp grew 21%. Credit Karma revenue grew 23%. The company repurchased $961M of stock in Q2 alone and has $3.5B remaining under its repurchase authorization — an unusually aggressive buyback program at a price that management clearly views as discounted. Management reiterated full-year FY26 guidance: revenue $20.997–$21.186B, non-GAAP EPS $22.98–$23.18. The street had been pricing in a guidance cut after the sharp stock decline; the reiteration was the single most important data point from Q2. Next catalyst: FY26 Q3 earnings on May 21, 2026, which covers peak tax season. That quarter will be definitive.</p>
+    <p class="analyst-sig">TFG Investment Research | March 22, 2026 | Next expected earnings: May 21, 2026 (FY26 Q3)</p>
+  </div>
+</div>
+
+<!-- TAB: PERFORMANCE SCORECARD -->
+<div id="tab-score" class="tab-content">
+  <div style="padding-top:20px;">
+    <div class="scorecard-grid">
+      <div class="score-card">
+        <div class="sc-label">FY25 Revenue Growth</div>
+        <div class="sc-val">+16%</div>
+        <div class="sc-note">$18.8B; accelerated from +13% in FY24</div>
+      </div>
+      <div class="score-card">
+        <div class="sc-label">FY26 Q2 EPS Beat</div>
+        <div class="sc-val">+13%</div>
+        <div class="sc-note">$4.15 non-GAAP vs. $3.66 consensus</div>
+      </div>
+      <div class="score-card">
+        <div class="sc-label">Online Ecosystem Rev. Growth</div>
+        <div class="sc-val">+21%</div>
+        <div class="sc-note">Q2 FY26; +25% ex-Mailchimp</div>
+      </div>
+      <div class="score-card">
+        <div class="sc-label">GAAP Op. Margin FY25</div>
+        <div class="sc-val">26.5%</div>
+        <div class="sc-note">+420bps YoY; expanding toward 28–30%</div>
+      </div>
+      <div class="score-card">
+        <div class="sc-label">FY26 Guidance Status</div>
+        <div class="sc-val">Reiterated</div>
+        <div class="sc-note">12–13% rev., 14–15% EPS growth</div>
+      </div>
+      <div class="score-card">
+        <div class="sc-label">Stock Decline from ATH</div>
+        <div class="sc-val">-44%</div>
+        <div class="sc-note">From $814 (Jul '25) to ~$458</div>
+      </div>
+      <div class="score-card">
+        <div class="sc-label">Q2 Buyback</div>
+        <div class="sc-val">$961M</div>
+        <div class="sc-note">$3.5B remaining authorization</div>
+      </div>
+      <div class="score-card">
+        <div class="sc-label">Forward P/E (non-GAAP)</div>
+        <div class="sc-val">19.9×</div>
+        <div class="sc-note">Near decade-low relative to growth rate</div>
+      </div>
+      <div class="score-card">
+        <div class="sc-label">Net Debt</div>
+        <div class="sc-val">~$3.2B</div>
+        <div class="sc-note">$6.2B debt, $3.0B cash; manageable</div>
+      </div>
+    </div>
+    <p class="analyst-sig" style="padding-top:4px;">TFG Investment Research | March 22, 2026 | Next expected earnings: May 21, 2026 (FY26 Q3)</p>
+  </div>
+</div>
+
+<!-- TAB: REGIME ANALYSIS -->
+<div id="tab-regime" class="tab-content">
+  <div class="narrative">
+    <p>INTU has gone through four distinct market regimes since the Credit Karma acquisition closed in late 2020. In the <strong>expansion regime (FY21–mid-FY22)</strong>, the stock rallied 70% as pandemic-era digitization accelerated small business adoption of cloud accounting and investors paid peak multiples (65–75× earnings) for durable software. In the <strong>compression regime (mid-FY22)</strong>, the stock fell 39% as rates rose, SaaS multiples compressed industry-wide, and concerns about Mailchimp integration and Credit Karma margin overhang weighed on sentiment. The <strong>recovery regime (FY23–mid-FY25)</strong> saw a 62% gain as profitability improved, AI optionality entered the narrative, and the Online Ecosystem accelerated. Then the <strong>current dislocation regime (late FY25–present)</strong> delivered a ~47% drawdown from the July 2025 high — driven by generalist AI disruption fears (Claude Cowork, ChatGPT tax-filing speculation), a broader SaaS multiple reset, and a brief but headline-grabbing IRS Direct File expansion narrative that has since quieted.</p>
+    <p>The current regime is characterized by maximum narrative divergence: the business is executing at or above expectations (FY26 guidance reiterated, two consecutive beats), yet the stock is pricing in meaningful structural impairment. This is a classic regime where the variant perception question is whether the bear case is a genuine structural shift or a sentiment-driven overreaction. The key tell will be FY26 Q3 (May 21) — peak tax season results. If TurboTax Live units grow and paid filer retention holds, the regime likely flips back toward fundamentals. If TurboTax shows volume erosion among paid customers (not just the free tier), the disruption narrative graduates from sentiment to reality.</p>
+    <p class="analyst-sig">TFG Investment Research | March 22, 2026 | Next expected earnings: May 21, 2026 (FY26 Q3)</p>
+  </div>
+</div>
+
+<!-- TAB: RISK / RETURN PROFILE -->
+<div id="tab-risk" class="tab-content">
+  <div class="narrative">
+    <p><strong>Bull case (~$700–$750 price target, +53–64% upside):</strong> Applied at 30–32× FY27E non-GAAP EPS of ~$26–27, consistent with a premium multiple for a high-quality, recurring-revenue compounder growing earnings 15%+ annually. Assumes: (1) AI disruption is an overblown sentiment story — Intuit's compliance depth, payroll integrations, and proprietary data prove sticky; (2) Intuit Enterprise Suite gains meaningful traction in the mid-market, adding incremental revenue at higher ARPU; (3) Mailchimp stabilizes and eventually returns to double-digit growth; (4) Credit Karma benefits from a rate normalization cycle that revives loan demand. This scenario requires no multiple re-rating to a prior peak — just regression to a reasonable growth-premium multiple.</p>
+    <p><strong>Bear case (~$280–$320, -30–38% downside):</strong> Applied at 15–17× FY27E EPS, implying a commodity software re-rating. Assumes: (1) AI-native tools demonstrably erode TurboTax paid retention (not just the free tier) and QuickBooks churn increases as generic AI workflows commoditize bookkeeping; (2) IRS expands Direct File to complex returns as part of a broader legislative push; (3) Credit Karma remains structurally constrained by a high-rate / tighter credit environment; (4) Mailchimp never achieves the original strategic rationale. This is a genuine scenario — not a theoretical tail risk — but it requires the business to show impairment in the actual numbers, which has not yet occurred.</p>
+    <p><strong>Base case (~$550–$600 target, +20–31% upside):</strong> Rated <strong>BUY</strong>. Applied at 23–25× FY27E non-GAAP EPS of ~$26–27. The single condition that changes this view: two consecutive quarters of paid TurboTax or QuickBooks Online revenue declines driven by AI substitution — not free-tier cannibalization, not macroeconomic softness, but genuine workflow substitution by competitive AI tools. Until that evidence materializes in the reported financials, the bear case is a forecast, not a fact.</p>
+    <p class="analyst-sig">TFG Investment Research | March 22, 2026 | Next expected earnings: May 21, 2026 (FY26 Q3)</p>
+  </div>
+</div>
+
+<!-- TAB: FUNDAMENTALS vs. SENTIMENT -->
+<div id="tab-sentiment" class="tab-content">
+  <div class="narrative">
+    <p>The gap between fundamentals and sentiment at INTU is as wide as it has been since the 2022 rate shock. On the fundamentals side: FY25 was exceptional — 16% revenue growth, 30%+ net income growth, GAAP EPS of $13.73, operating margin expansion of ~420bps, and $6.5B+ of free cash flow. FY26 Q2 was equally strong — a 13% EPS beat, 17% revenue growth, and management confidence visible in a $961M buyback in a single quarter. The company is not in distress. The business is not declining. By every trailing metric, this is one of the highest-quality software franchises in the U.S. market.</p>
+    <p>On the sentiment side: the stock lost ~$100B in market cap from its July 2025 high — entirely driven by the AI disruption narrative and a broad SaaS multiple reset. The triggering event appears to have been Anthropic's Claude Cowork product and heightened ChatGPT tax-filing speculation in late January / early February 2026, which accelerated an already softening stock. The market is essentially asking: "Is Intuit the next Kodak or the next Adobe?" Adobe faced a similar narrative when generative AI threatened creative workflows — the stock initially sold off severely, then recovered as Adobe demonstrated it could embed AI into its products and monetize rather than be displaced. Intuit's trajectory mirrors this more than Kodak's, given the compliance, data, and integration complexity of its workflows.</p>
+    <p>The critical unstated assumption in the bear case is that AI capability in tax and accounting scales uniformly across complexity levels. In reality, AI handles simple, pattern-based tasks well and complex, exception-rich tasks poorly. IRS Direct File — the regulatory manifestation of this — has remained limited to simple returns precisely because complexity is hard. Intuit has been strategically shifting toward the complex end of the market (TurboTax Live, Intuit Enterprise Suite) for exactly this reason. The market appears to be pricing the simple-return risk as if it were the complex-return risk. That mispricing — not multiple compression hopes — is the actual source of the return opportunity here.</p>
+    <p class="analyst-sig">TFG Investment Research | March 22, 2026 | Next expected earnings: May 21, 2026 (FY26 Q3)</p>
+  </div>
+</div>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // CHART DATA
+  const years = ['FY21','FY22','FY23','FY24','FY25','FY26(E)','FY27(E)'];
+  const epsData = [7.56, 10.43, 7.22, 10.43, 13.73, 15.59, 17.80];
+  const relPE =   [3.30, 2.55, 3.00, 2.80, 2.60, 1.55, 1.35];
+  const estStart = 5; // FY26 onward
+
+  const epsColors = years.map((_, i) => i >= estStart ? '#7f8fa6' : '#1a1a2e');
+  const relPEBorderDash = (ctx, value) => {
+    const i = ctx.p0DataIndex;
+    return i >= estStart - 1 ? [5, 5] : [];
+  };
+
+  const ctx = document.getElementById('intuChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: years,
+      datasets: [
+        {
+          label: 'EPS ($)',
+          type: 'bar',
+          data: epsData,
+          backgroundColor: epsColors,
+          yAxisID: 'yLeft',
+          order: 2
+        },
+        {
+          label: 'Relative P/E',
+          type: 'line',
+          data: relPE,
+          borderColor: '#c0392b',
+          borderWidth: 2,
+          pointBackgroundColor: '#c0392b',
+          fill: false,
+          yAxisID: 'yRight',
+          order: 1,
+          segment: {
+            borderDash: ctx => ctx.p0DataIndex >= estStart - 1 ? [5, 5] : []
+          },
+          pointRadius: 4
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: { font: { size: 12 } }
+        }
+      },
+      scales: {
+        yLeft: {
+          position: 'left',
+          title: { display: true, text: 'EPS ($)', font: { size: 12 } },
+          grid: { color: '#e8e8e8' }
+        },
+        yRight: {
+          position: 'right',
+          title: { display: true, text: 'Relative P/E', font: { size: 12 } },
+          grid: { drawOnChartArea: false },
+          min: 0,
+          max: 4.5
+        }
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
